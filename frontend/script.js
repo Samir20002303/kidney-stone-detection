@@ -1,3 +1,4 @@
+ort.env.wasm.wasmPaths = 'wasm/';
 const statusBadge = document.getElementById('statusBadge');
 
 const uploadArea = document.getElementById('uploadArea');
