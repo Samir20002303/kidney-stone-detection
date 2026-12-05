@@ -1,42 +1,48 @@
-﻿# Virtual environment
+﻿# === Virtual environments ===
 .venv/
 venv/
 env/
 
-# IDE
+# === Environment variables (ne jamais commiter) ===
+.env
+.env.*
+!.env.example
+
+# === IDE ===
 .vscode/
 .idea/
 
-# Python cache
+# === Python cache ===
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
-# Heavy model artifacts — keep the production weight
+# === Ultralytics cache (régénéré à chaque train) ===
+*.cache
+
+# === Modèles lourds — on garde UNIQUEMENT best.onnx pour le frontend ===
 *.pth
-*.onnx
-*.h5
 *.pt
-!models/production/best.pt
+*.h5
+*.onnx
+!frontend/models/best.onnx
 
+# Modèles d'entraînement non déployés
 models/baseline/
 models/kidney_stone_cpu/
 models/kidney_stone_detector/
 
-# Dataset images
-data/train/
-data/valid/
-data/test/
+# === Dataset (volumineux, hors git) ===
+data/
 
-# Uploads temporaires
+# === Uploads temporaires ===
 uploads/
 temp_uploads/
 
-# Logs
+# === Logs ===
 *.log
 
-# Environment variables
-.env
-
-# OS junk
+# === OS junk ===
 .DS_Store
 Thumbs.db

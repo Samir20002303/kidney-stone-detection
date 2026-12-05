@@ -1,4 +1,4 @@
-const API_URL = `${window.location.origin}/predict`;
+const statusBadge = document.getElementById('statusBadge');
 
 const uploadArea = document.getElementById('uploadArea');
 const fileInput = document.getElementById('fileInput');
@@ -569,8 +569,22 @@ function handleFile(file) {
     reader.readAsDataURL(file);
 }
 
+async function warmupModel() {
+    try {
+        await loadYoloModel();
+        if (statusBadge) statusBadge.lastChild.textContent = ' AI Ready';
+        showToast('Modèle chargé dans le navigateur', 'success');
+    } catch (error) {
+        console.error(error);
+        if (statusBadge) statusBadge.lastChild.textContent = ' Modèle indisponible';
+        showToast('Impossible de charger le modèle ONNX', 'error');
+    }
+}
+
+warmupModel();
+
 predictBtn.addEventListener('click', async () => {
-    if (!currentFile) return;
+    if (!currentFile || !originalImageData) return;
     
     predictBtn.disabled = true;
     predictBtn.querySelector('.btn-text').textContent = 'Analyse...';
@@ -579,68 +593,40 @@ predictBtn.addEventListener('click', async () => {
     showProgress();
     
     try {
-        updateProgress('upload', 0, 'Préparation du fichier...');
-        await new Promise(r => setTimeout(r, 500));
-        
-        let uploadProgress = 0;
-        const data = await uploadWithProgress(currentFile, (percent) => {
-            uploadProgress = percent;
-            const totalPercent = Math.round(percent * 0.3);
-            updateProgress('upload', totalPercent, `Téléchargement... ${percent}%`);
-        });
-        console.log('Réponse brute API:', data);  
+        updateProgress('upload', 10, 'Chargement du modèle YOLOv8...');
+        await loadYoloModel();
+        updateProgress('upload', 30, 'Modèle prêt');
 
-        
-        updateProgress('upload', 30, 'Téléchargement terminé !');
-        await new Promise(r => setTimeout(r, 300));
-        
-        updateProgress('preprocess', 35, 'Prétraitement de l\'image...');
-        await new Promise(r => setTimeout(r, 800));
-        updateProgress('preprocess', 50, 'Optimisation des contrastes...');
-        await new Promise(r => setTimeout(r, 500));
-        updateProgress('preprocess', 60, 'Normalisation terminée');
-        await new Promise(r => setTimeout(r, 300));
-        
-        updateProgress('analysis', 65, 'Analyse par intelligence artificielle...');
-        await new Promise(r => setTimeout(r, 500));
-        updateProgress('analysis', 75, 'Détection des calculs rénaux...');
-        await new Promise(r => setTimeout(r, 800));
-        
+        updateProgress('preprocess', 45, 'Prétraitement de l\'image...');
+        updateProgress('analysis', 70, 'Détection des calculs rénaux...');
+
+        const data = await runBrowserPrediction(originalImageData);
+
         if (data.success) {
             currentDetections = data.detections;
             imageWithAllBoxes = await drawAllBoxes(originalImageData, currentDetections, null, false);
             updateProgress('analysis', 85, `✓ ${data.count} calcul(s) détecté(s)`);
-            await new Promise(r => setTimeout(r, 400));
         } else {
-            console.error('Erreur API détaillée:', data.error);
-            throw new Error(data.error || 'Erreur API'); 
+            throw new Error(data.error || 'Erreur d\'inférence');
         }
         
-        updateProgress('results', 90, 'Génération du rapport...');
-        await new Promise(r => setTimeout(r, 500));
-        
+        updateProgress('results', 95, 'Génération du rapport...');
         displayResults(data);
-        
         updateProgress('results', 100, 'Analyse terminée !');
-        await new Promise(r => setTimeout(r, 500));
-        
         showToast(`Analyse terminée : ${data.count} calcul(s) détecté(s)`, 'success');
         
     } catch (error) {
         console.error('Erreur:', error);
-        showToast('Erreur de connexion au serveur. Réessayez dans un instant.', 'error');
+        showToast('Erreur pendant l\'analyse dans le navigateur', 'error');
         
         resultsContent.innerHTML = `
             <div class="detection-result">
                 <div class="detection-icon">⚠️</div>
-                <div class="detection-title">Erreur de connexion</div>
-                <div class="detection-desc">Le service d'analyse est temporairement indisponible. Réessayez.</div>
-                <div class="detection-badges">
-                    <span class="badge">API Status: Offline</span>
-                </div>
+                <div class="detection-title">Erreur d'analyse</div>
+                <div class="detection-desc">${error.message || "Le modèle n'a pas pu analyser cette image."}</div>
             </div>
         `;
-        confidenceBadge.textContent = 'Hors ligne';
+        confidenceBadge.textContent = 'Erreur';
         resultsCard.classList.remove('hidden');
     } finally {
         setTimeout(() => {

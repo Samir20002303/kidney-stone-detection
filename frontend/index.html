@@ -35,9 +35,9 @@
             >NephroScan<span class="highlight">AI</span></span
           >
         </div>
-        <div class="status-badge">
+        <div class="status-badge" id="statusBadge">
           <span class="status-dot"></span>
-          AI Ready
+          Chargement du modèle…
         </div>
       </div>
 
@@ -115,8 +115,8 @@
         </div>
         <div class="feature">
           <div class="feature-icon">🛡️</div>
-          <h4>Démo en ligne</h4>
-          <p>Aucune donnée n'est conservée après l'analyse</p>
+          <h4>100% navigateur</h4>
+          <p>L'image ne quitte pas votre appareil</p>
         </div>
       </div>
     </div>
@@ -129,8 +129,8 @@
           <div class="progress-step" id="stepUpload">
             <div class="step-icon">📤</div>
             <div class="step-text">
-              <div class="step-name">Téléchargement</div>
-              <div class="step-desc">Envoi de l'image au serveur</div>
+              <div class="step-name">Modèle</div>
+              <div class="step-desc">Chargement YOLOv8 dans le navigateur</div>
             </div>
           </div>
 
@@ -174,7 +174,10 @@
       <div class="toast-message" id="toastMessage"></div>
     </div>
 
-    <script src="script.js"></script>   
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js"></script>
+    <script src="js/medical.js"></script>
+    <script src="js/yolo.js"></script>
+    <script src="script.js"></script> 
 
   </body>
 </html>
