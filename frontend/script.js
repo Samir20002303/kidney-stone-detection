@@ -1,6 +1,3 @@
-// ============================================================
-// script.js — NephroScan AI (logique inchangée, nettoyée)
-// ============================================================
 ort.env.wasm.wasmPaths = 'wasm/';
 const statusBadge = document.getElementById('statusBadge');
 

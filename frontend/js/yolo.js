@@ -13,8 +13,13 @@ async function loadYoloModel() {
         if (typeof ort === "undefined") {
             throw new Error("onnxruntime-web n'est pas chargé");
         }
-        ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/";
-        yoloSession = await ort.InferenceSession.create(YOLO_MODEL_URL, {
+
+        ort.env.wasm.wasmPaths = "./wasm/";
+
+        const response = await fetch(YOLO_MODEL_URL, { cache: 'force-cache' });
+        const buffer = await response.arrayBuffer();
+
+        yoloSession = await ort.InferenceSession.create(buffer, {
             executionProviders: ["wasm"],
         });
         return yoloSession;
