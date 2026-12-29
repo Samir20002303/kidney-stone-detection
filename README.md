@@ -16,6 +16,28 @@ NephroScan AI est une application web qui détecte des calculs rénaux sur des i
 
 ---
 
+## 🎬 Démonstration
+
+### 🌙 Mode sombre / clair
+![Toggle thème](docs/demo-theme.gif)
+
+### 📤 Upload d'image
+![Upload](docs/demo-upload.gif)
+
+### 🧠 Analyse et rapport
+![Analyse](docs/demo-analysis.gif)
+
+### 📄 Export PDF
+![Export PDF](docs/demo-pdf.gif)
+
+---
+
+## 📄 Rapport PDF
+
+📎 **[Exemple de rapport PDF](docs/NephroScan_Rapport_KSN-20261229-001.pdf)**
+
+---
+
 ## ✨ Fonctionnalités
 
 - 📤 **Upload d'image** par glisser-déposer (PNG, JPG, max 10 Mo)
