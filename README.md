@@ -1,67 +1,60 @@
+# NephroScan AI
+
+Détection de calculs rénaux par intelligence artificielle, **100% dans le navigateur**.
+
+🔗 **Live Demo** : https://samir20002303.github.io/kidney-stone-detection/
+
+> ⚠️ **Outil de démonstration technique.** Ne remplace pas un avis médical. Les tailles en mm, le type de calcul et les recommandations sont des heuristiques, pas un diagnostic.
+
 ---
-title: NephroScan AI
-emoji: 🩺
-colorFrom: blue
-colorTo: indigo
-sdk: docker
-app_port: 7860
-pinned: false
+
+## 🎯 Le projet
+
+NephroScan AI est une application web qui détecte des calculs rénaux sur des images médicales à l'aide d'un modèle **YOLOv8n** exécuté **directement dans le navigateur** via **onnxruntime-web** (WebAssembly). Aucune image n'est envoyée à un serveur : tout le traitement se fait côté client.
+
+**Objectif** : démontrer un pipeline complet de computer vision — de l'entraînement du modèle jusqu'à une application web utilisable, sans backend.
+
 ---
 
-# NephroScan AI — Kidney Stone Detection
+## ✨ Fonctionnalités
 
-Démo d'un pipeline de **computer vision** : détection de calculs rénaux sur images médicales avec **YOLOv8n** (Ultralytics) et une API **FastAPI**.
+- 📤 **Upload d'image** par glisser-déposer (PNG, JPG, max 10 Mo)
+- 🧠 **Détection en temps réel** des calculs rénaux (YOLOv8n, inférence WASM)
+- 📊 **Rapport détaillé** : taille estimée, position, niveau de risque, recommandations
+- 🔬 **Sélection individuelle** de chaque calcul détecté sur l'image
+- 🔍 **Zoom & pan** sur l'image analysée
+- 📄 **Export PDF** du rapport complet
+- 🔗 **Partage** des résultats (Web Share API + fallback presse-papier)
+- 🌙 **Mode sombre / clair** (persistance via `localStorage`)
+- 📱 **Responsive** (mobile, tablette, desktop)
+- 🛡️ **Confidentialité** : aucune donnée ne quitte l'appareil
 
-> Outil de démonstration technique. **Pas un dispositif médical.** Les tailles en mm, le type de calcul et les recommandations sont des heuristiques, pas un diagnostic.
+---
 
-## Tester la démo
+## 🛠 Stack technique
 
-1. Ouvrez l'application.
-2. Téléchargez une image d'exemple (`Image test 1` / `Image test 2`) ou importez un PNG/JPG.
-3. Cliquez sur **Lancer l'analyse**.
+| Couche | Technologie |
+|---|---|
+| **Frontend** | HTML5, CSS3 (variables CSS, grid), JavaScript vanilla (ES2020) |
+| **Modèle IA** | YOLOv8n fine-tuné (classe unique `Tas_Var`), exporté en ONNX |
+| **Inférence** | [onnxruntime-web](https://onnxruntime.ai/docs/tutorials/web/) 1.17.3 — WASM, exécution CPU côté client |
+| **Export PDF** | jsPDF 2.5.1 + html2canvas 1.4.1 |
+| **Déploiement** | GitHub Pages (site statique) |
 
-Health check : [`/health`](/health)
+**Points techniques notables** :
+- **Inférence 100% client** : le modèle ONNX (~12 Mo) est chargé une seule fois, puis exécuté localement via WASM. Aucun serveur, aucune API.
+- **WASM self-hosted** : les fichiers `ort-wasm-*.wasm` sont servis depuis le dépôt pour éviter les problèmes CORS liés au CDN.
+- **Prétraitement d'image** : letterbox (redimensionnement + padding) pour correspondre à l'entrée 416×416 du modèle.
+- **Post-traitement** : décodage de la sortie YOLO, NMS (Non-Max Suppression), conversion des coordonnées.
+- **Règles métier** : estimation de la taille en mm à partir de la surface en pixels, calcul du niveau de risque, génération de recommandations.
 
-## Stack
+---
 
-- **Modèle** : YOLOv8n fine-tuné (classe unique `Tas_Var`)
-- **API** : FastAPI + Uvicorn
-- **Frontend** : HTML/CSS/JS (servi par la même app)
-- **Inférence** : CPU (Docker)
-
-## Lancer en local
+## 🚀 Lancer en local
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate          # Windows
-# source .venv/bin/activate     # macOS / Linux
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-set PYTHONPATH=src              # Windows PowerShell: $env:PYTHONPATH="src"
-uvicorn nephroscan.api.main:app --reload --port 8000
-```
+git clone https://github.com/Samir20002303/kidney-stone-detection.git
+cd kidney-stone-detection/frontend
 
-Ouvrir http://localhost:8000
-
-## Déploiement (Hugging Face Spaces)
-
-Le moyen le plus simple pour une démo recruteur (RAM suffisante pour PyTorch) :
-
-1. Créez un Space **Docker** : https://huggingface.co/new-space
-2. SDK = **Docker**, hardware = **CPU basic**
-3. Poussez ce dépôt vers le Space (ou connectez le repo GitHub)
-
-```bash
-git remote add space https://huggingface.co/spaces/VOTRE-USER/nephroscan-ai
-git push space main
-```
-
-L'URL publique ressemble à : `https://huggingface.co/spaces/VOTRE-USER/nephroscan-ai`
-
-## Architecture
-
-```
-src/nephroscan/     API, inférence, règles métier
-frontend/           Interface de démo + images d'exemple
-models/production/  Poids YOLOv8 (best.pt)
-```
+# Servir les fichiers statiques
+python -m http.server 8000
