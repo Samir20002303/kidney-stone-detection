@@ -3,115 +3,77 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="NephroScan AI — Détection de calculs rénaux par intelligence artificielle, dans votre navigateur." />
     <title>NephroScan AI | Détection de calculs rénaux</title>
-
-    <!-- Anti-flash : applique le thème AVANT le rendu CSS -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('nephroscan-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = saved || (prefersDark ? 'dark' : 'light');
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {}
-      })();
-    </script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="style.css" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   </head>
   <body>
     <div class="particles"></div>
     <div class="glow-orb"></div>
 
     <div class="container">
-      <header class="header">
+      <div class="header">
         <div class="logo">
           <div class="logo-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <path
+                d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+              />
             </svg>
           </div>
-          <span class="logo-text">NephroScan<span class="highlight">AI</span></span>
+          <span class="logo-text"
+            >NephroScan<span class="highlight">AI</span></span
+          >
         </div>
-
-        <div class="header-right">
-          <div class="status-badge" id="statusBadge">
-            <span class="status-dot"></span>
-            Chargement du modèle…
-          </div>
-          <button class="theme-toggle" id="themeToggle" aria-label="Basculer le thème clair/sombre" title="Basculer le thème">
-            <!-- Icône lune (affichée en light mode → clic = passer en dark) -->
-            <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-            </svg>
-            <!-- Icône soleil (affichée en dark mode → clic = passer en light) -->
-            <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-            </svg>
-          </button>
+        <div class="status-badge" id="statusBadge">
+          <span class="status-dot"></span>
+          Chargement du modèle…
         </div>
-      </header>
+      </div>
 
-      <section class="hero">
+      <div class="hero">
         <h1>Détection de<span class="gradient-text"> calculs rénaux</span></h1>
         <p>
           Analyse instantanée par intelligence artificielle<br />
           Démo technique — ne remplace pas un avis médical
         </p>
-      </section>
+      </div>
 
-      <section class="scan-card" id="scanCard">
+      <div class="scan-card" id="scanCard">
         <div class="scan-area" id="uploadArea">
           <div class="scan-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 9l5 5 5-5M12 4v10" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path
+                d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 9l5 5 5-5M12 4v10"
+              />
             </svg>
           </div>
           <p class="scan-text">Déposez votre image médicale ici</p>
-          <p class="scan-subtext">PNG, JPG, JPEG — Max 10MB</p>
-
-          <div class="sample-links">
-            <div class="sample-links-label">
-              💡 Pas d'image sous la main ? Téléchargez-en une pour tester :
-            </div>
-            <div class="sample-links-buttons">
-              <a href="samples/sample-1.jpg" download class="sample-btn">
-                <span class="sample-btn-icon">⬇</span>
-                <span class="sample-btn-text">
-                  <strong>Image test 1</strong>
-                  <small>Échographie rénale</small>
-                </span>
-              </a>
-              <a href="samples/sample-2.jpg" download class="sample-btn">
-                <span class="sample-btn-icon">⬇</span>
-                <span class="sample-btn-text">
-                  <strong>Image test 2</strong>
-                  <small>Scanner abdominal</small>
-                </span>
-              </a>
-              <a href="samples/sample-3.jpg" download class="sample-btn">
-                <span class="sample-btn-icon">⬇</span>
-                <span class="sample-btn-text">
-                  <strong>Image test 3</strong>
-                  <small>Radiographie</small>
-                </span>
-              </a>
-            </div>
-          </div>
-          <input type="file" id="fileInput" accept="image/*" style="display: none" />
+          <p class="scan-subtext">
+            PNG, JPG, JPEG — Max 10MB<br />
+            <a href="samples/sample-1.jpg" download>Image test 1</a>
+            ·
+            <a href="samples/sample-2.jpg" download>Image test 2</a>
+          </p>
+          <input
+            type="file"
+            id="fileInput"
+            accept="image/*"
+            style="display: none"
+          />
         </div>
         <div id="preview" class="preview hidden"></div>
-      </section>
+      </div>
 
       <div class="action-bar">
         <button id="newImageBtn" class="btn-secondary" style="display: none">
@@ -124,7 +86,7 @@
         </button>
       </div>
 
-      <section id="results" class="results-card hidden">
+      <div id="results" class="results-card hidden">
         <div class="results-header">
           <div class="results-title">
             <span class="pulse-dot"></span>
@@ -138,9 +100,9 @@
             <p>Analyse en cours...</p>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section class="features">
+      <div class="features">
         <div class="feature">
           <div class="feature-icon">⚡</div>
           <h4>Analyse instantanée</h4>
@@ -156,9 +118,8 @@
           <h4>100% navigateur</h4>
           <p>L'image ne quitte pas votre appareil</p>
         </div>
-      </section>
+      </div>
     </div>
-
     <!-- Barre de progression -->
     <div id="progressOverlay" class="progress-overlay">
       <div class="progress-container">
@@ -207,7 +168,7 @@
       </div>
     </div>
 
-    <!-- Toast -->
+    <!-- Toast Notifications -->
     <div id="toastNotification" class="toast-notification">
       <div class="toast-icon" id="toastIcon"></div>
       <div class="toast-message" id="toastMessage"></div>
@@ -216,6 +177,7 @@
     <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js"></script>
     <script src="js/medical.js"></script>
     <script src="js/yolo.js"></script>
-    <script src="script.js"></script>
+    <script src="script.js"></script> 
+
   </body>
 </html>
